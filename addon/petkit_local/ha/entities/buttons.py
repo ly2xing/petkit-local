@@ -95,40 +95,40 @@ FOUNTAIN_BUTTONS = [
 
 #: The W7H's water-treatment jobs, as `thing.service.start` actions.
 #:
-#: These are the only four of the twenty values its firmware accepts
-#: (`codes.FOUNTAIN_W7H_START_ACTIONS`) that anything names. 1 and 5 name
-#: themselves — `work_start_event_detect` gives each its own branch, log line
-#: and still (`fPro_flushStart.jpeg`, `fPro_changeStart.jpeg`). 2 is on the
-#: accept list but reaches that function's default branch, so "Refill" is the
-#: app's word for a value the firmware only lets through; if it turns out to
-#: mean something else, this is the button that is wrong. 4 is the same kind
-#: of value, named by a capture of the app instead (see below).
+#: Exactly the three the official app offered at its 2026-10-04 capture, with
+#: the values it sends (`codes.FOUNTAIN_W7H_APP_ACTIONS`): Drain & flush is 1,
+#: Refill is 2, Drain is 3. After a Drain the FlowLift module stays raised
+#: until a Refill lowers it again -- the app says so in as many words, so a
+#: Drain is half of a job, not a whole one.
 #:
-#: Deep clean is `start_action` 4 (app capture 2026-11, fw 456;
-#: `codes.FOUNTAIN_W7H_WORK_MODES`). It needs a person to pour in boiling
-#: water; without it the device aborts after ~28 s with result 16 — harmless,
+#: Deep clean (4) is the fourth: a later app capture (2026-11, fw 456, the
+#: deep clean work that landed ahead of this) has the app sending it, the
+#: device echoing `work_start {"action":4,"reason":2}`, and `workState.workMode`
+#: sitting at 4 for the whole cycle. It needs a person to pour in boiling
+#: water; without it the device aborts after ~28 s with result 16 -- harmless,
 #: but it latches `err.cycM`, and while cycM is latched every further deep
-#: clean is refused in the same second (result 2). Hence the second button,
-#: the app's own `reset_cycle_pump` service. It is always available rather
-#: than shown only while cycM is set, because a press with no fault latched
-#: does nothing.
+#: clean is refused in the same second (result 2). Hence the companion Reset
+#: Circulation Pump button, the app's own `reset_cycle_pump` service. It is
+#: always available rather than shown only while cycM is set, because a press
+#: with no fault latched does nothing.
+#:
+#: Three buttons this list used to carry are gone, and their keys must not come
+#: back (`ha/categories.py` retires their discovery topics):
+#:
+#:   * `fountain_water_change` sent `start_action: 5`. The app has no such
+#:     control, and on a real W7H it crashed `ctrl` three times out of three
+#:     (`codes.FOUNTAIN_W7H_START_ACTIONS_CRASH`).
+#:   * `power_off`/`power_on`. `power` is a service the firmware accepts, but no
+#:     screen of the app offers it, and a power-off is not a command to guess at.
 FOUNTAIN_W7H_BUTTONS = [
-    EntityDef(component="button", key="fountain_flush", name="Flush",
+    EntityDef(component="button", key="fountain_flush", name="Drain & Flush",
               icon="mdi:water-sync"),
     EntityDef(component="button", key="fountain_refill", name="Refill",
               icon="mdi:water-plus"),
-    EntityDef(component="button", key="fountain_water_change", name="Water Change",
-              icon="mdi:water-boiler-alert"),
+    EntityDef(component="button", key="fountain_drain", name="Drain",
+              icon="mdi:water-minus"),
     EntityDef(component="button", key="fountain_deep_clean", name="Deep Clean",
               icon="mdi:pot-steam"),
     EntityDef(component="button", key="fountain_reset_circulation_pump",
               name="Reset Circulation Pump", icon="mdi:pump"),
-    # What the removed `pause_fountain`/`resume_fountain` were reaching for.
-    # Those wrote `{"power": 0|1}` through `property.set`, and `power` is not
-    # among this firmware's set handlers, so they wrote a field nothing reads.
-    # It IS a service: `parse_service_invoke_msg` accepts `power` with a
-    # `power_action` of 0 or 1, on its own code path. Same two buttons the
-    # camera litter boxes get, for the same reason.
-    EntityDef(component="button", key="power_off", name="Power Off", icon="mdi:power-off"),
-    EntityDef(component="button", key="power_on", name="Power On", icon="mdi:power-on"),
 ]
