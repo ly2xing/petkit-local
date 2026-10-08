@@ -31,7 +31,13 @@ log = logging.getLogger(__name__)
 #: `not device.is_next_gen`: that complement also holds the ESP32 feeders, the
 #: BLE-only codenames and any model not yet listed, none of which has evidence
 #: either way, so they keep the wrapped block the D4SH capture showed.
-FLAT_CREDENTIAL_TYPES = frozenset({"t3", "t4"})
+#: The cloud answers these models flat on every iot_device_info endpoint.
+#: t3/t4 are capture-verified (issues #35, #33); d4s completed live
+#: provisioning with the flat block (upstream #43) and is an ESP32 model like
+#: its litter-box siblings. The other two endpoints are not separately
+#: evidenced for d4s -- if a D4S owner reports otherwise, dropping "d4s" from
+#: this set is the one-line revert.
+FLAT_CREDENTIAL_TYPES = frozenset({"t3", "t4", "d4s"})
 
 
 def self_mqtt_host(config: dict) -> str:

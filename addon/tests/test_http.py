@@ -425,7 +425,7 @@ async def test_heartbeat_still_delivers_commands_while_clearing_the_flag():
 async def test_all_iot_device_info_endpoints_return_ali_wrapped():
     """The cloud returns ``{result: {ali: {...}}}`` on ``dev_iot_device_info``
     too (confirmed on a D4SH capture). Asserted against a ``d4``: an ESP32
-    model, but not one of the litter boxes answered flat (next test), so it
+    model, but not one of the flat-credential models (next test), so it
     must stay wrapped."""
     reg = DeviceRegistry()
     client = await _client(reg)
@@ -491,6 +491,23 @@ async def test_esp32_aliyun_mqtt_host_is_opt_in_and_esp32_only():
         await client.post("/6/t4/dev_signup", headers=HDR)
         r = await client.post("/6/t4/dev_iot_device_info", headers=HDR)
         assert (await r.json())["result"]["mqttHost"] == "server"
+    finally:
+        await client.close()
+
+
+async def test_d4s_iot_device_info_returns_flat_esp32_credentials():
+    """A live D4S completed provisioning with the flat block (upstream #43);
+    it is an ESP32 model, so it joins the flat set on every endpoint."""
+    reg = DeviceRegistry()
+    client = await _client(reg)
+    try:
+        await client.post("/6/d4s/dev_signup", headers=HDR)
+        for ep in ("dev_iot_device_info", "dev_only_iot_device_info_v2"):
+            r = await client.post(f"/6/d4s/{ep}", headers=HDR)
+            result = (await r.json())["result"]
+            assert "ali" not in result, f"d4s {ep} should be flat"
+            assert result["productKey"] and result["deviceSecret"]
+            assert result["mqttHost"] == "server"
     finally:
         await client.close()
 
