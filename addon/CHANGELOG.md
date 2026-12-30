@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.3 — 2026-12-30
+
+- **A camera that never sends a state report no longer streams nowhere.** The
+  device ip was only stamped from the HTTP `dev_state_report` and event-report
+  handlers, and the W7H fountain — an MQTT-first model — sends neither: its
+  events ride MQTT and its HTTP is media bookkeeping (`dev_upload_file_info_v2`,
+  `dev_ota_check`). Its `state["ip"]` stayed empty, the stream probe skipped it
+  for want of an address, and go2rtc never learned the fountain existed — even
+  though `main.flv` was serving healthy FLV the whole time. State is in-memory
+  only, so the restart that exposed this wiped the last copy; the d4sh feeders
+  re-stamp themselves with their regular state reports, the fountain could not.
+  `request_device()` now fixes the address on *any* identified HTTP contact —
+  the same first-fix-wins guard the report handlers use — so a camera's ip
+  lands with its first media or OTA request, seconds after boot, instead of
+  never.
+
 ## 2.1.2 — 2026-12-30
 
 - **Boot no longer crash-loops when the MQTT TLS listener is enabled.** The
