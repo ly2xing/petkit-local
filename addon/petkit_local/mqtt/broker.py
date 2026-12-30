@@ -239,7 +239,9 @@ async def start_broker(
 
     @staticmethod
     def _device_friendly_ssl_context(listener):
-        ctx = _orig(listener)
+        # _orig is amqtt's unbound _create_ssl_context, which takes
+        # (self, listener) — pass the broker instance as self.
+        ctx = _orig(broker, listener)
         ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
         ctx.minimum_version = ssl.TLSVersion.TLSv1_2
         return ctx
