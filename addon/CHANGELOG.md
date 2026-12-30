@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.1.2 — 2026-12-30
+
+- **Boot no longer crash-loops when the MQTT TLS listener is enabled.** The
+  monkeypatch that loosens the SSL context for the devices' mbedtls called
+  amqtt's `_create_ssl_context` as a bare function, passing only the listener
+  and omitting `self`. amqtt's method is an instance method — `(self,
+  listener)` — so the call raised `TypeError: Broker._create_ssl_context()
+  missing 1 required positional argument: 'listener'`. `broker.start()`
+  failed, and since the broker starts inside the app's startup signal, the
+  whole add-on exited and was restarted, over and over. The patch now passes
+  the broker instance as `self`. Any install with `mqtt_tls: true` (the
+  default) was affected; this is the first fork release built against an amqtt
+  whose signature the patch missed.
+
 ## 2.1.1 — 2026-12-30
 
 The first release from the maintained fork. Upstream has gone quiet, so this
