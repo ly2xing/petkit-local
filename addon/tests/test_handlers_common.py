@@ -23,6 +23,8 @@ async def _probe(request: web.Request) -> web.Response:
         "id": device_id(request),
         "sn": device_serial(request),
         "device": device.petkit_id if device else None,
+        "remote": request.remote,
+        "state_ip": device.state.get("ip") if device else None,
     })
 
 
@@ -254,3 +256,44 @@ def test_device_field_reads_any_name_the_same_way():
     assert device_field(req, "mac") == "QUERY"
     assert device_field(req, "firmware") == "1.267"
     assert device_field(req, "absent") is None
+
+
+# --- the address stamp -------------------------------------------------------
+#
+# The device ip used to be stamped only by the state/event-report handlers,
+# which an MQTT-first model — the W7H fountain — never calls: it reports
+# events over MQTT and uses HTTP only for media bookkeeping. Its state["ip"]
+# stayed empty, the stream probe skipped it for want of one, and go2rtc never
+# learned it existed. request_device now fixes the address on first contact.
+# These run over the real TestClient so request.remote is a real peer
+# address; the mocked-request helpers above have remote=None, which is why
+# the stamp skips them.
+
+async def test_first_contact_stamps_the_device_ip():
+    reg = _registry_with(100, "SN100")
+    data = await _probe_json(reg, {"X-Device": "id=100&sn=SN100"})
+    assert data["device"] == 100
+    assert data["remote"]  # a real peer address, not None
+    assert data["state_ip"] == data["remote"]
+    assert reg.get(100).state["ip"] == data["remote"]
+
+
+async def test_an_existing_ip_is_not_overwritten():
+    # First fix wins: a state report that already carried the wifi ip keeps it.
+    reg = _registry_with(100, "SN100")
+    reg.get(100).state["ip"] = "192.0.2.50"
+    data = await _probe_json(reg, {"X-Device": "id=100&sn=SN100"})
+    assert data["state_ip"] == "192.0.2.50"
+
+
+async def test_serial_resolved_contact_also_stamps():
+    reg = _registry_with(100, "SN100")
+    data = await _probe_json(reg, {"X-Device": "id=junk&sn=SN100"})
+    assert data["device"] == 100
+    assert data["state_ip"] == data["remote"]
+
+
+async def test_an_unknown_device_is_never_stamped():
+    reg = _registry_with(100, "SN100")
+    await _probe_json(reg, {"X-Device": "id=999&sn=SN999"})
+    assert "ip" not in reg.get(100).state

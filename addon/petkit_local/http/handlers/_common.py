@@ -141,6 +141,16 @@ def request_device(request: web.Request, registry: DeviceRegistry | None = None)
         The registered Device, or None if the request identifies no known
         device. Never creates a device: registration belongs to the signup and
         iot_device_info handlers.
+
+    Side effect:
+        First contact from a device also fixes its ``state["ip"]`` — the
+        address a request arrives from is the address the device streams
+        from. The stamp used to live only in the state/event-report handlers,
+        which left a model that reports over MQTT and never sends a state
+        report — the W7H fountain — with no address ever: the stream probe
+        skipped it for want of one, and go2rtc never learned it existed even
+        though its stream was perfectly healthy. First fix wins, the same
+        guard those handlers use.
     """
     if registry is None:
         registry = request.app.get("registry")
@@ -149,11 +159,15 @@ def request_device(request: web.Request, registry: DeviceRegistry | None = None)
 
     petkit_id = device_id(request)
     device = registry.get(petkit_id) if petkit_id is not None else None
-    if device is not None:
-        return device
-
-    serial = device_serial(request)
-    return registry.by_serial(serial) if serial else None
+    if device is None:
+        serial = device_serial(request)
+        device = registry.by_serial(serial) if serial else None
+    if device is not None and not device.state.get("ip") and request.remote:
+        # State is in-memory only, so every restart re-stamps from the next
+        # contact; a later, better source (the wifi ip a state report
+        # carries) may still refine it.
+        device.state["ip"] = request.remote
+    return device
 
 
 def no_device_response() -> web.Response:
