@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.1.4 — 2026-12-31
+
+- **The W7H fountain got its Deep Clean — and the way out when it goes
+  wrong.** The cycle existed in the firmware all along (`start_action` 4 was
+  already in its whitelist), but no accepted action value could be tied to it,
+  so the button stayed out on purpose. A capture of the official app running
+  Deep Clean on a real W7H (firmware 456) — including a failed run and the
+  app's recovery from it — named the value and the recovery command, and the
+  findings are graded rows in the event tables now. Two buttons ship together:
+  **Deep Clean** rides the same `thing.service.start` envelope as Drain &
+  Flush, Refill and Drain, and **Reset Circulation Pump** sends the app's "I've
+  cleaned it" service — the only thing that clears a latched `err.cycM`, which
+  survives a reboot and gets every Deep Clean refused until it is gone. A run
+  without the boiling water poured in aborts after about 28 s and latches that
+  fault — harmless, but know the pairing before the kettle does. Three sensors
+  ride along: Deep Clean Stage (the `disinfectState` field, decoded; an unmapped
+  value still shows), Last Deep Clean, and Last Deep Clean Result, decoded from
+  the fountain's own vocabulary and not the litter box's, where 2 means
+  something else. Ported from upstream #54 by @alexmorbo; the capture findings
+  live in upstream #52. 34 new tests; the W7H's entity count goes from 84 to
+  89.
+
 ## 2.1.3 — 2026-12-30
 
 - **A camera that never sends a state report no longer streams nowhere.** The
