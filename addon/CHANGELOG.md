@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.1.7 — 2026-12-31
+
+- **The broker cert now tells the time the way Python wants it.**
+  `ensure_self_signed` stamped the validity window with the deprecated
+  `datetime.utcnow()` — a naive UTC clock, deprecated since 3.12 and slated
+  for removal; on a future base image the first cert generation would have
+  crashed. The same instant is now written with `datetime.now(datetime.UTC)`,
+  explicitly timezone-aware. No behavior change today; no crash on the day the
+  base image moves.
+- **go2rtc sidecar: 1.9.14 → 1.11.0.** The pinned binary dates from January;
+  v1.11.0 (2026-12-16) carries the big 1.10 bug-fix train plus more. The
+  surfaces petkit-local actually uses — the rendered config, the RTSP
+  republish, the loopback API — are unchanged in shape, verified by running
+  both binaries against a petkit-rendered config; the 1.11 transcoding-default
+  change does not touch this sidecar (stream-copy, not transcode). Checksums
+  recomputed from the v1.11.0 release assets for all three architectures.
+  Ported from upstream #74 by @Technic47.
+
 ## 2.1.6 — 2026-12-31
 
 - **The D4's scheduled meals finally dispense.** The D4 (Fresh Element Solo,
