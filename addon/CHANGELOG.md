@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.1.6 — 2026-12-31
+
+- **The D4's scheduled meals finally dispense.** The D4 (Fresh Element Solo,
+  firmware 1.267) fetched `dev_feed_get` and ignored the answer: it wants one
+  `a` per meal in tenths of a portion — the same unit as manual-feed `amount`,
+  divided by the `factor` (10) the cloud hands it at signup — not the D4SH's
+  `a1`/`a2` pair in portions. `dev_feed_get` now serves that dialect for `d4`
+  and `d4h` (the D4H from the #36 capture), with `latest` capped at the next
+  five occurrences for the D4 — seven or eight entries reboot-looped it every
+  ~2 minutes — and the signup reply carrying the complete seven-key `settings`
+  block. Stored schedules stay `a1`/`a2` in portions; the conversion happens
+  at the wire only. Ported from upstream #68 by @zenarcfilm.
+- **The feeding-schedule entity fits in Home Assistant's 255 characters.** HA
+  silently drops an MQTT text entity's state past 255 characters, and a JSON
+  schedule passes that at about four meals once `itemJsonString` is in it —
+  the entity then shows a stale value, and saving it back overwrites the real
+  schedule. Single-hopper feeders now read and write `05:00=1, 12:00=2` (time
+  = portions, every day): a bare `HH:MM` is one portion, `none` clears, and an
+  empty or malformed save is refused instead of wiping the schedule. JSON is
+  still accepted; dual-hopper feeders and weekday-group schedules keep
+  publishing JSON. The entity is renamed "Feeding Schedule" (unique_id
+  unchanged), and a panel save now republishes the HA state at once. Ported
+  from upstream #69 by @zenarcfilm.
+
 ## 2.1.5 — 2026-12-31
 
 - **The broker's TLS handshake outlives amqtt's API shuffle.** amqtt 0.12.2
