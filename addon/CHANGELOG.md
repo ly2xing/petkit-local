@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.1.5 — 2026-12-31
+
+- **The broker's TLS handshake outlives amqtt's API shuffle.** amqtt 0.12.2
+  turned `Broker._create_ssl_context` from a static method into an instance
+  method. The 2.1.2 override read it off the class and called it with only the
+  listener, so with the TLS listener on, the whole broker died at startup
+  (`TypeError: ... missing 1 required positional argument: 'listener'`). And
+  since the requirement is `amqtt>=0.11,<1`, a fresh install today resolves to
+  0.12.2 — the published images picked it up too. The override now looks the
+  original up on the *instance*, so it is callable as `original(listener)`
+  whether amqtt declares it a static method (0.12.1 and earlier) or a bound
+  method (0.12.2), and installs the device-friendly replacement (SECLEVEL=0,
+  TLS 1.2 minimum) on the instance. Ported from upstream #67 by @zenarcfilm.
+  The new `tests/test_broker_tls.py` builds the context through the override
+  and starts a broker with the TLS listener on — both pass on amqtt 0.12.1 and
+  0.12.2, and the startup test reproduces the TypeError on 0.12.2 without the
+  change.
+
 ## 2.1.4 — 2026-12-31
 
 - **The W7H fountain got its Deep Clean — and the way out when it goes
