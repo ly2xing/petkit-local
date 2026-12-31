@@ -130,11 +130,9 @@ Start the add-on, then confirm:
 - **Devices reconnect on their own** — they find the add-on by address/port, no
   re-provisioning. Within a couple of minutes everything should show online.
 - **HA entities return** via retained Mosquitto discovery configs.
-- **Camera streams:** a W7H camera can take a beat — the add-on stamps its IP on the
-  first HTTP contact (the 2.1.3 fix; older builds never stamped it, so go2rtc skipped the
-  camera entirely). Give it ~1–2 minutes.
-- **W7H watchdog:** if you use the camera patcher, the fork bakes the watchdog keep-alive
-  into the generated wrapper, so `tserver` isn't culled every ~60s.
+- **Camera streams:** if you have any Generic Camera that points to existing RTSP streams from petkit devices,
+  you need to update them with the new RTSP url from petkit-local, the slug for the two different installations
+  are different so the URL changes as well. your camera streams won't work without changing this.
 
 ---
 
