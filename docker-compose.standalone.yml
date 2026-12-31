@@ -20,7 +20,7 @@ services:
     # uncomment build:
     #
     #   build: ./addon
-    image: ghcr.io/alex-so-3/petkit-local:latest
+    image: ghcr.io/ly2xing/petkit-local:latest
     container_name: petkit-local
     restart: unless-stopped
 
