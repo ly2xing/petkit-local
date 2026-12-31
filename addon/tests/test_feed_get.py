@@ -302,7 +302,14 @@ async def test_d4_latest_is_capped_at_five_in_time_order():
     assert [set(e) for e in latest] == [set(e) for e in D4_CLOUD_REPLY["result"]["latest"]]
 
 
-async def test_d4sh_wire_format_is_unchanged():
+async def test_d4sh_wire_format_is_unchanged(monkeypatch):
+    # ``latest`` is "today's remaining + all of tomorrow's", so its length slides
+    # down the wall clock and drops to 5 once the day's last meal passes -- which
+    # made this guard fail every evening. Pin the clock to 01:00 local so all of
+    # today's meals are still ahead (4 + tomorrow's 4 = 8), whatever time we run.
+    lt = time.localtime()
+    frozen = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 1, 0, 0, 0, 0, -1))
+    monkeypatch.setattr(time, "time", lambda: frozen)
     app = _d4_app("d4sh", [18000, 43200, 68460, 84600])
     async with TestClient(TestServer(app)) as client:
         res = await _get_feed_as(client, "d4sh")
