@@ -994,15 +994,15 @@ SCHEDULE_TYPES: dict[int, str] = {
 #: time=%d,repeats=%d` — so `a1`/`a2` are the per-hopper portions, the same pair
 #: a `feed_realtime` carries on this model, and `re` is the group's weekdays.
 #:
-#: The single-hopper D4H/D4H2 carries `a` instead — one amount, no per-hopper
-#: split — exactly as it reads `amount` where the Dual-Hopper reads
+#: The single-hopper D4H/D4H2 carries `a` instead -- one amount, no per-hopper
+#: split -- exactly as it reads `amount` where the Dual-Hopper reads
 #: `amount1`/`amount2` from a `feed_realtime` (`utils/const.py`,
 #: `ha/commands.py::_feed`). Confirmed on a D4H2 (867): a cloud-made schedule
 #: with `a` in both `it[]` and `latest[]` dispensed, while `a1`/`a2` ran the
-#: cycle and put out nothing — `real_amount: 0, err_code: 8` (FEED_RESULT[8],
+#: cycle and put out nothing -- `real_amount: 0, err_code: 8` (FEED_RESULT[8],
 #: "failed (nothing dispensed)"). So the amount key is
 #: PER MODEL and never both: `a` on a single hopper, `a1`/`a2` on a dual. The
-#: two never convert — `a` is the device's own unit (÷ a config constant, like
+#: two never convert -- `a` is the device's own unit (÷ a config constant, like
 #: realtime `amount`), not the portions a hopper counts.
 #:
 #: `it` arrived POPULATED on 2026-08-12 — 21 proxied `dev_feed_get` responses

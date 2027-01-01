@@ -60,11 +60,20 @@ LATEST_LIMIT = {"d4": 5}
 
 
 def wire_meal(item: dict, device_type: str) -> dict:
-    """One meal (schedule item or ``latest`` entry) in the shape the model reads."""
+    """One meal (schedule item or ``latest`` entry) in the shape the model reads.
+
+    A stored meal carries ``a1``/``a2`` (portions) and converts to the
+    single-hopper's ``a`` (raw units: portions x ``SINGLE_AMOUNT_SCALE``). A
+    meal that ALREADY carries ``a`` -- cloud-imported, deferred, or written
+    through the API -- passes through untouched: overwriting its amount with
+    the absent ``a1`` (0) would serve a feed that runs the cycle and dispenses
+    nothing (``real_amount: 0, err_code: 8``).
+    """
     if (device_type or "").lower() not in SINGLE_AMOUNT_FEEDERS:
         return item
     out = {k: v for k, v in item.items() if k not in ("a1", "a2")}
-    out["a"] = int(item.get("a1", 0) or 0) * SINGLE_AMOUNT_SCALE
+    if "a" not in item:
+        out["a"] = int(item.get("a1", 0) or 0) * SINGLE_AMOUNT_SCALE
     return out
 
 
@@ -156,8 +165,8 @@ def _amount_fields(src: dict) -> dict:
     must repeat the SAME key the firmware reads: a D4H fired from a ``latest``
     entry carrying ``a1``/``a2`` runs the feed cycle and dispenses nothing
     (``real_amount: 0, err_code: 8``, the mirror of issue #2). The two shapes
-    never convert — ``a`` is the device's own unit, not the portions a hopper
-    counts — so this copies the one present rather than deriving the other.
+    never convert -- ``a`` is the device's own unit, not the portions a hopper
+    counts -- so this copies the one present rather than deriving the other.
     """
     if "a" in src:
         return {"a": src["a"]}

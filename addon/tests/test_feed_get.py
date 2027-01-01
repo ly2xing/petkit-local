@@ -14,6 +14,7 @@ from petkit_local.http.handlers.feed import (
     _build_latest,
     _compute_next_tick,
     migrate_minute_schedule,
+    wire_meal,
 )
 from petkit_local.http.server import create_app
 
@@ -104,7 +105,7 @@ def test_todays_own_passed_meal_is_excluded(warsaw_tz):
 # --- single-hopper (D4H/D4H2) amount shape ----------------------------------
 # A single-hopper feeder's meal carries one `a`, not the Dual-Hopper's a1/a2.
 # The firmware fires from latest[], so latest must repeat `a`: a D4H handed
-# a1/a2 runs the feed cycle and dispenses nothing (real_amount 0, err_code 8 —
+# a1/a2 runs the feed cycle and dispenses nothing (real_amount 0, err_code 8 --
 # codes.FEED_RESULT[8], the mirror of the Dual-Hopper's issue #2).
 
 def test_amount_fields_preserves_the_model_shape():
@@ -115,9 +116,28 @@ def test_amount_fields_preserves_the_model_shape():
     assert _amount_fields({"a": 5, "a1": 9, "a2": 9}) == {"a": 5}
 
 
+def test_wire_meal_preserves_a_single_hopper_amount():
+    """The zeroing bug this port's adaptation fixes: wire_meal used to
+    overwrite EVERY single-hopper meal's amount with a1 x scale, so a meal
+    that already carried `a` (cloud-imported, deferred, API-written) reached
+    the device as a:0 -- the feed ran and dispensed nothing."""
+    # Already carries `a`: passes through untouched.
+    assert wire_meal({"id": "n_1", "t": 3600, "a": 20}, "d4h") == \
+        {"id": "n_1", "t": 3600, "a": 20}
+    # Stored portions: convert to the raw unit.
+    assert wire_meal({"id": "n_1", "t": 3600, "a1": 2, "a2": 0}, "d4h") == \
+        {"id": "n_1", "t": 3600, "a": 20}
+    # `a` wins when a payload carries both shapes.
+    assert wire_meal({"id": "n_1", "t": 3600, "a": 5, "a1": 9, "a2": 9}, "d4h") == \
+        {"id": "n_1", "t": 3600, "a": 5}
+    # Dual-hoppers are untouched.
+    assert wire_meal({"id": "n_1", "t": 3600, "a1": 1, "a2": 6}, "d4sh") == \
+        {"id": "n_1", "t": 3600, "a1": 1, "a2": 6}
+
+
 def test_single_hopper_meal_carries_a_into_latest():
     """The D4H2 bug: a meal with only `a` must reach latest[] as `a`, never
-    downgraded to a1/a2. This is the deterministic form of the live check —
+    downgraded to a1/a2. This is the deterministic form of the live check --
     'does latest now carry a:20 at fire time'."""
     now = time.time()
     lt = time.localtime(now)
@@ -148,7 +168,7 @@ def test_single_hopper_deferred_carries_a():
 
 async def test_http_serves_single_hopper_a_end_to_end():
     """What a D4H2 receives on its dev_feed_get poll: schedule[].it[] keeps `a`,
-    itemJsonString echoes it, and the recomputed latest[] carries `a` — the
+    itemJsonString echoes it, and the recomputed latest[] carries `a` -- the
     thing that was zeroed to a1/a2 and made the feed dispense nothing."""
     app, reg = _app(device_type="d4h")
     d = reg.get(1)
