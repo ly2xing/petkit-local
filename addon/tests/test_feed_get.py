@@ -289,7 +289,16 @@ async def test_single_hopper_meals_carry_one_a_in_tenths(device_type):
     assert all(set(e) == {"id", "t", "a"} and e["a"] == 10 for e in res["latest"])
 
 
-async def test_d4_latest_is_capped_at_five_in_time_order():
+async def test_d4_latest_is_capped_at_five_in_time_order(monkeypatch):
+    # Same wall-clock slide as the d4sh guard below: ``latest`` only covers
+    # today and tomorrow, and this schedule's last meal is 23:30 -- between
+    # 23:30 and midnight local time the window holds only tomorrow's 4, so
+    # the cap can never reach 5. CI runs in UTC, which failed this test daily
+    # at 23:30-24:00 UTC. Pin the clock to 01:00 local: 4 today + 4 tomorrow
+    # = 8 candidates, capped to 5, whatever time the suite runs.
+    lt = time.localtime()
+    frozen = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 1, 0, 0, 0, 0, -1))
+    monkeypatch.setattr(time, "time", lambda: frozen)
     app = _d4_app("d4", [18000, 43200, 68460, 84600])
     async with TestClient(TestServer(app)) as client:
         res = await _get_feed_as(client, "d4")
