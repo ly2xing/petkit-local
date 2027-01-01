@@ -112,7 +112,7 @@ def _resolve_or_create_device(request: web.Request) -> Device | None:
 
 
 async def handle_iot_device_info(request: web.Request) -> web.Response:
-    """`dev_iot_device_info` / `dev_only_iot_device_info[_v2]` — MQTT credentials.
+    """`dev_iot_device_info` / `dev_only_iot_device_info[_v2]` -- MQTT credentials.
 
     All three endpoint names are routed here (`http/server.py`), so the shape
     is chosen by model, not by endpoint.

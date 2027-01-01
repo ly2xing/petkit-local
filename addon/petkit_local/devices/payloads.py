@@ -104,7 +104,7 @@ def to_signup(device: Device) -> dict[str, Any]:
 
 
 def to_iot_device_info(device: Device, mqtt_host: str) -> dict[str, Any]:
-    """MQTT credentials nested in the Aliyun `ali` envelope — every model but
+    """MQTT credentials nested in the Aliyun `ali` envelope -- every model but
     `iot_device_info.FLAT_CREDENTIAL_TYPES`, on all three endpoint names."""
     return {
         "result": {
