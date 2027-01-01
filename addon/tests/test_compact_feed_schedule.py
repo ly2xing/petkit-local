@@ -58,7 +58,11 @@ def _device(device_type, feed):
 def test_published_value_is_compact_only_for_single_hopper_feeders():
     feed = _sched([(18000, 1)])
     assert _feed_schedule_text(_device("d4", feed)) == "05:00=1"
-    assert json.loads(_feed_schedule_text(_device("d4sh", feed))) == feed
+    # The fallback used to publish the raw dict; with upstream #77 merged it
+    # is re/it-only JSON. itemJsonString is rebuilt from `it` on every serve,
+    # and `deferred`/`v` survive a save via the merge in ha/commands.py.
+    shown = json.loads(_feed_schedule_text(_device("d4sh", feed)))
+    assert shown == {"schedule": [{"re": g["re"], "it": g["it"]} for g in feed["schedule"]]}
 
 
 def _text_entity(device):

@@ -42,14 +42,15 @@ from petkit_local.http.handlers.feed import compact_feed, is_single_hopper_feede
 
 def _feed_schedule_text(device: Device) -> str:
     """The feeding-schedule text entity's value. Compact for single-hopper
-    feeders (HA caps a text entity at 255 characters), raw JSON otherwise or
-    when the schedule cannot be said compactly."""
+    feeders (HA caps a text entity at 255 characters); schedules the compact
+    text form cannot say -- dual-hopper, weekday groups -- go out as re/it-only
+    JSON instead of the raw stored dict, so they stay under the cap too."""
     feed = device.config.get("feed_schedule", {})
     if is_single_hopper_feeder(device.device_type):
         compact = compact_feed(feed)
         if compact is not None:
             return compact
-    return json.dumps(feed)
+    return _feed_schedule_compact_json(feed)
 
 if TYPE_CHECKING:
     from petkit_local.devices.ble import BLEDevice, BLERegistry
@@ -77,6 +78,27 @@ def device_is_stale(device: Device, now: float, timeout: int) -> bool:
     if last_seen <= 0:
         return False
     return (now - last_seen) > timeout
+
+
+def _feed_schedule_compact_json(feed: Any) -> str:
+    """The feeder schedule as compact JSON: per group only the editable
+    `re`/`it`. The fallback of `_feed_schedule_text` for schedules the compact
+    text form cannot say (dual-hopper, weekday groups).
+
+    HA caps a text entity at 255 characters and, past that, drops the state to
+    "unknown" and logs a warning on EVERY state publish. The stored schedule
+    carries each group twice -- `it` and its `itemJsonString` serialisation,
+    which `http/handlers/feed.py` rebuilds from `it` on every serve anyway --
+    plus bookkeeping (`v`, `deferred`) nobody edits from HA. Only `re`/`it` are
+    shown, without whitespace: three daily meals went from 394 characters to
+    under 200. `ha/commands.py` merges a save back over the stored dict, so
+    what is not shown here is kept, not erased.
+    """
+    if not isinstance(feed, dict):
+        return json.dumps(feed, separators=(",", ":"))
+    groups = [{"re": g.get("re", ""), "it": g.get("it", [])}
+              for g in feed.get("schedule") or [] if isinstance(g, dict)]
+    return json.dumps({"schedule": groups}, separators=(",", ":"))
 
 
 class HAPublisher:
@@ -346,9 +368,10 @@ class HAPublisher:
         if not self._client or not self._connected:
             return
         topic = f"petkit-local/{device.petkit_id}/event/{entity_suffix}"
-        doc = {"event_type": event_type}
-        if attrs:
-            doc.update(attrs)
+        # `event_type` is written LAST so an attribute that happens to share
+        # the key cannot replace the type HA dispatches on.
+        doc = dict(attrs or {})
+        doc["event_type"] = event_type
         await self._emit(topic, json.dumps(doc), retain=False)
 
     async def publish_media_ready(self, device: Device, media: dict | None) -> None:
