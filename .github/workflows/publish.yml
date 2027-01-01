@@ -2,11 +2,16 @@ name: publish
 
 # Home Assistant's Supervisor pulls `image:` from config.yaml at the add-on's
 # own version, so a tag named after a version is a PROMISE that that version is
-# released. Pushes to main therefore publish only `dev`, which always points at
-# the last commit; the version and `latest` are cut by a `v*` git tag and
-# nothing else. Without that split,
-# working on main would overwrite the released version's image with unreleased
-# code, and every user updating would get it.
+# released: the version and `latest` are cut by a `v*` git tag and nothing
+# else. Without that promise, working on main would overwrite the released
+# version's image with unreleased code, and every user updating would get it.
+#
+# Tags only, on purpose. This fork used to publish a moving `dev` tag on every
+# push to main as well -- a full multi-arch build per merge. GitHub's fork
+# compute policy watches run volume (it switched this repo's Actions off once
+# already), and `dev` was the marginal half: the add-on and the compose
+# default move only at releases. `dev` is frozen at the last build made under
+# the old trigger.
 #
 # ONE image, multi-arch. That is what the add-on documentation asks for --
 # `{arch}` in the image name is described there as a compatibility fallback --
@@ -24,7 +29,6 @@ name: publish
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
 
 # The built-in GITHUB_TOKEN can push to ghcr.io/<owner>/* once it is allowed to.

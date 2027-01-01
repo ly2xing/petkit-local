@@ -24,10 +24,8 @@ services:
     #
     #   :latest   the newest release
     #   :2.0.0    a release you pin, so nothing moves until you say so
-    #   :dev      the last commit on main. Untested by definition; use it to try
-    #             a fix before it ships, with `docker compose up -d --pull always`
-    #             (a moving tag is cached by digest, so Compose will not refetch
-    #             it on its own). To hold one exact build, use its digest:
+    #   :dev      FROZEN: the last main build made before publishing went
+    #             tags-only. To hold one exact build, use its digest:
     #             ghcr.io/ly2xing/petkit-local@sha256:...
     image: ghcr.io/ly2xing/petkit-local:latest
     #
