@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.1.11 - 2026-12-31
+
+- **The W7H fountain's controls now match the official app**, checked against
+  a proxy capture of PetKit's app driving a real W7H (firmware 456), every
+  screen of it, with the protocol facts graded in `events/codes.py`.
+  **Water Change is gone, because it crashed the fountain:** the button sent
+  `start_action: 5`, the app has no control that sends it, and on a real
+  device it brought the fountain down three times out of three -- the MQTT
+  session dropped within 8 ms, the watchdog rebooted it, and it came back
+  30-75 s later. The value is recorded as a known crash and nothing can build
+  it; the scheduled Auto Water Change is unchanged. A **Drain** button
+  (`start_action: 3`, the app's "Drain") joins the app's other jobs, Flush is
+  relabeled "Drain & Flush", and the panel asks before running a Drain because
+  the FlowLift module stays raised until a Refill. Deep Clean stays: its
+  `start_action: 4` was confirmed by a later app capture than the one this
+  work was graded against.
+- **Fountain Time and Sleep Time are minutes (1-60), not hours (1-24):** the
+  app's pickers run 1-60 and a capture shows it writing 15, 28 and 60, so a
+  picked 15 could not even be entered here. **Volume** runs 1-9, the app's
+  slider. **Drain cycles** are limited to the app's 1-7 days, where 1-30 was a
+  guess. Three **quiet-hours text entities** (Quiet Refill Hours, Quiet Signal
+  Lights Hours, Quiet Voice Prompts Hours) take `HH:MM-HH:MM` and send it in
+  the exact shape the app does. The Power Off/On buttons are gone: no screen
+  of the app offers them. Ports upstream #39 (@alexmorbo).
+
 ## 2.1.10 - 2026-12-31
 
 - **HA event entities now speak the device's whole vocabulary, and stop
