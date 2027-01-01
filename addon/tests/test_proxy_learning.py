@@ -3,7 +3,7 @@
 A W7H reports no settings of its own, so when the official app changes one the
 cloud's `thing.service.property.set` downlink (MQTT) and its `dev_device_info`
 reply (HTTP) are the only places the value ever crosses this add-on. Both must be
-recorded the way a write from Home Assistant is — and only while proxy mode is
+recorded the way a write from Home Assistant is -- and only while proxy mode is
 on, and never by touching what the device receives.
 """
 import json

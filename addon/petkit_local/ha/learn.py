@@ -16,7 +16,7 @@ Both are recorded here exactly as a write from Home Assistant would be
 publish shows them. This is OBSERVATION ONLY: the frame the device receives is
 not touched, and nothing here runs with proxy mode off.
 
-Only fields this device's own entities read are kept — anything else in a cloud
+Only fields this device's own entities read are kept -- anything else in a cloud
 payload is not ours to store, and a stored setting is served back to the device
 by `to_device_info`. `timezone` is never learned even if an entity ever claims
 it: `Device.timezone_offset` has its own precedence, and a cloud value stored
@@ -72,7 +72,7 @@ def learnable_range_fields(device: Device) -> dict[str, str]:
 def _decode_range(field: str, value: Any) -> Any:
     """A range field as the cloud sends it, unwrapped to its list.
 
-    On the wire it is a JSON STRING wrapping its own key again —
+    On the wire it is a JSON STRING wrapping its own key again --
     `"{\\"awDisturbMultiRange\\":[[0,600]]}"` (`devices/base.py::encode_multi_range`).
     A bare list, or a string of one, is accepted too. Anything else is None.
     """
@@ -100,7 +100,7 @@ def learn_settings(device: Device, params: Any, *, source: str,
     """Store the settings in a cloud->device payload, as a local write would.
 
     Args:
-        params: `{field: value}` — a `property.set`'s params, or a
+        params: `{field: value}` -- a `property.set`'s params, or a
             `dev_device_info` settings block. Anything not a dict is ignored.
         source: Named in the log line, so a learned value says where it came
             from.

@@ -627,7 +627,7 @@ def store_setting(device: Device, field: str, value: Any) -> None:
 def store_multi_range(device: Device, target: str, value: list) -> None:
     """Record one `*MultiRange` window where `dev_multi_config` serves it from.
 
-    `config["multi_config"]`, not settings — see
+    `config["multi_config"]`, not settings -- see
     `devices/defaults.py::multi_config_ranges`. The panel's schedule editor and
     `ha/learn.py` both write through here, so both show the same window.
     """
