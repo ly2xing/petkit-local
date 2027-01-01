@@ -52,14 +52,17 @@ EXPECTED_ENTITY_COUNTS = {
     # settings this add-on had been seeding and serving to the device with no
     # control for them (pet/wander/toilet detection, voice prompt, voice DND)
     # and three buttons (Light, Power Off, Power On) — 45 -> 46 and 73 -> 82.
-    # The T6 is 83: it drops `reset_n50`, which it has no cartridge for and
-    # whose code its own app uses for Pack, and adds Pack and Open Sealed Door.
+    # The T6 is 86: it drops `reset_n50`, which it has no cartridge for and
+    # whose code its own app uses for Pack, adds Pack and Open Sealed Door, and
+    # adds the three camera-pan buttons (Left/Right/Home) that drive its motor.
     #
     # 67 -> 84 on the W7H: nine camera and voice switches (it had a camera
     # entity and no way to switch the camera off), the two drain cycles and
     # their two times, volume, voice language, and the same two power buttons.
     # t6 +6 on 2026-08-12: the bagging mechanism it reports in every
     # property post and nothing here read. No other litter box has it.
+    # t6 89 -> 92: the camera pan buttons (Left/Right/Home) over the device
+    # motor tool (upstream #25).
     #
     # 84 -> 81 on the W7H, 2026-10-04, matched to a capture of the official
     # app: -7 for controls the app does not have (Water Change, which sent the
@@ -67,7 +70,7 @@ EXPECTED_ENTITY_COUNTS = {
     # do-not-disturb, vomit detection, WiFi status light), +1 for Drain, +3 for
     # the three do-not-disturb windows. The seven are cleared from HA, not just
     # left unannounced (`CategorySpec.model_retired`).
-    "t3": 46, "t4": 46, "t5": 82, "t6": 89, "t7": 82,
+    "t3": 46, "t4": 46, "t5": 82, "t6": 92, "t7": 82,
     "feeder": 25, "feedermini": 25, "d3": 25, "d4": 25, "d4s": 25,
     # 2026-08-12: replaced `enable_feed_video` button with individual switches
     # (feed_picture, eat_video, voice_prompt, voice_disturb_mode, disturb_mode)
