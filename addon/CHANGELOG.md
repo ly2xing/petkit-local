@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.9 - 2026-12-31
+
+- **The panel can now watch the cameras live.** A Watch live button on the
+  device's Camera & media card opens the panel's modal player: WebRTC first
+  (sub-second), one-frame-per-second JPEG snapshots as the fallback, and a
+  six-second cooldown between connections because the device's tserver was
+  measured to need it. The browser reaches go2rtc through a same-origin proxy
+  that whitelists only the streaming endpoints, so go2rtc's config surface
+  stays unreachable, and WebRTC only turns on when the container has a
+  LAN-reachable address: bridge-NAT installs keep the safe RTSP-only shape
+  and watch via snapshots instead. Watching from off the LAN is opt-in --
+  drop a Cloudflare TURN key into {data_dir}/turn.json and /api/turn starts
+  minting short-lived relay credentials; absent it the endpoint answers an
+  empty list and costs nothing. Ports upstream #24 (@shinn-y, the backend)
+  and #76 (@Technic47, the player).
+
 ## 2.1.8 - 2026-12-31
 
 - **Standalone deployments configure from the environment now.** Every flag
