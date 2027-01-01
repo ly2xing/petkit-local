@@ -1,4 +1,4 @@
-"""Tests for petkit_local/mqtt/protocol_compat.py — refusing MQTT 5.0 in v5 shape.
+"""Tests for petkit_local/mqtt/protocol_compat.py -- refusing MQTT 5.0 in v5 shape.
 
 Driven through amqtt's own packet classes and the very name `broker_handler`
 calls (`ConnackPacket.build`), with no broker and no socket. What that proves is
