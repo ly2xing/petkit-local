@@ -583,10 +583,15 @@ def test_only_an_app_action_can_be_built():
             _fountain_start(value)
 
 
-def test_the_w7h_buttons_are_exactly_the_apps_three_jobs():
+def test_the_w7h_buttons_are_the_apps_jobs_plus_deep_clean():
     _, idx = _w7h_index()
     buttons = sorted(k for k, e in idx.items() if e.component == "button")
-    assert buttons == ["fountain_drain", "fountain_flush", "fountain_refill"]
+    # The app's three jobs from the 2026-10-04 capture, plus Deep Clean from
+    # the later 2026-11 capture (the deep clean work that landed ahead of this
+    # port: the app sends start_action 4 for it and the device echoes it), and
+    # its Reset Circulation Pump companion.
+    assert buttons == ["fountain_deep_clean", "fountain_drain", "fountain_flush",
+                       "fountain_refill", "fountain_reset_circulation_pump"]
 
 
 def test_controls_the_app_does_not_have_are_gone():
