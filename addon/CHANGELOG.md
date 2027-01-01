@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.8 - 2026-12-31
+
+- **Standalone deployments configure from the environment now.** Every flag
+  the standalone path needs (--api-url, --bucket-endpoint, --mqtt-tls,
+  --mqtt-tls-port, --no-ha, --debug, and the --ha-mqtt-host/port/user/pass
+  quartet) also reads a PETKIT_* environment variable as its default, so a
+  plain container needs none of them repeated in `command:`. Precedence stays
+  the argparse one: explicit flag > environment > built-in default. Empty env
+  values count as unset, since copied .env files routinely pass blanks
+  through; store_true flags parse 1/true/yes/on and never read "0"/"false" as
+  true; a garbage port dies with a proper CLI error, not a traceback. A new
+  docker-compose.standalone.yml shows the NAT and macvlan shapes with the
+  DNS-override notes and points at this fork's published image. The add-on
+  path is untouched: --ha-addon still reads only the Supervisor's options
+  file. Ported from upstream #75 by @Technic47.
+
 ## 2.1.7 — 2026-12-31
 
 - **The broker cert now tells the time the way Python wants it.**
