@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.10 - 2026-12-31
+
+- **HA event entities now speak the device's whole vocabulary, and stop
+  leaking credentials.** The event option lists are generated from the same
+  codes table the bridge publishes from, so cataloged events that HA used to
+  silently drop -- the W7H's water-change and flush events included -- now
+  arrive as events. Event payloads carry the decoded content only: the raw
+  device envelope, which rides along with the XDevice's signed credentials,
+  no longer ends up in HA's attributes, and an attribute can no longer clobber
+  the event type.
+- **The feeder schedule text entity fits under HA's cap for every model.**
+  Schedules the compact `HH:MM=portions` text cannot express (dual-hopper,
+  weekday groups) publish as re/it-only JSON instead of the raw stored dict
+  that HA dropped past 255 characters, and saving from HA now merges the edit
+  into the stored schedule, so fields the view does not show (deferred meals,
+  bookkeeping) survive. Ports upstream #77 (@TNTantoine).
+
 ## 2.1.9 - 2026-12-31
 
 - **The panel can now watch the cameras live.** A Watch live button on the
