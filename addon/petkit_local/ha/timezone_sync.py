@@ -5,7 +5,7 @@ given at BLE provisioning (`timezone:%f`) or by a runtime `property.set`, and
 burns it into its video watermarks. We, on the other hand, usually know the
 zone NAME it lives in (`config["locale"]`, e.g. `Europe/Rome`), and
 `Device.timezone_offset` derives the offset from that name at the moment it is
-asked — so the number WE serve is right in both halves of the year.
+asked -- so the number WE serve is right in both halves of the year.
 
 What was missing is telling the device. `dev_signup` and `dev_device_info`
 carry the derived number, but the firmware does not take its clock from those
@@ -15,7 +15,7 @@ carrying a JSON STRING (`web/api/devices.py::api_timezone`, verified on a live
 T5), and until now that was only sent when somebody POSTed an override. So on
 the last Sunday of October a T5 in Europe/Rome kept stamping its recordings
 with +2 while the rest of the house moved to +1, and stayed an hour off until
-the next spring — observed running 2.1.0, worked around with a daily cron that
+the next spring -- observed running 2.1.0, worked around with a daily cron that
 POSTed the offset by hand.
 
 This module closes that gap with the smallest thing that can: every few
@@ -30,8 +30,8 @@ Three things it is careful not to do:
 
 * **Overrule an operator.** A manual override (`config["timezone"]`) means
   "this box is somewhere else than its locale says"; it is never touched.
-* **Repeat itself.** The device's readback is its own `%.1f` — `5.75` comes
-  back as `5.8` — so a comparison against the readback alone would push
+* **Repeat itself.** The device's readback is its own `%.1f` -- `5.75` comes
+  back as `5.8` -- so a comparison against the readback alone would push
   Kathmandu's offset forever. What we last pushed is remembered in
   `config[TIMEZONE_PUSHED_KEY]` (persisted with the rest of `config`, so a
   restart does not re-push either), and comparisons use a tolerance well
@@ -61,7 +61,7 @@ log = logging.getLogger(__name__)
 
 #: Two offsets closer than this are the same offset. Real ones come in quarter
 #: hours (Kathmandu +5.75, Chatham +12.75), and the device reads its value back
-#: as `%.1f`, which is at most 0.05 off — so 0.1 absorbs the rounding and still
+#: as `%.1f`, which is at most 0.05 off -- so 0.1 absorbs the rounding and still
 #: tells any two real offsets apart.
 SAME_OFFSET_TOLERANCE = 0.1
 
@@ -80,7 +80,7 @@ def _last_known_offset(device: Device) -> float | None:
 
     What we last pushed wins: it is the newest statement either side has made,
     because `http/handlers/signup.py` forgets it the moment the device makes a
-    newer one — and then the number from that signup is the answer.
+    newer one -- and then the number from that signup is the answer.
 
     The live MQTT echo (`state["timezone"]`) is deliberately NOT consulted. It
     carries no timestamp, is not persisted, and arrives on an irregular
@@ -101,7 +101,7 @@ def timezone_push_due(device: Device, when: float | None = None) -> float | None
 
     Only a device whose offset comes from its locale qualifies: with a manual
     override the operator owns the value (and `api_timezone` pushed it), and
-    with no usable zone name there is nothing that could have changed — a
+    with no usable zone name there is nothing that could have changed -- a
     frozen number does not observe DST, which is the whole problem.
 
     Never raises: `locale` and every stored number arrive from the device and
@@ -135,7 +135,7 @@ async def push_timezone(device: Device, bridge: Any, hub: EventHub | None,
 
     * **The value is a JSON STRING.** `parse_recv_property_set_normal` reads
       `cJSON.valuestring` and calls `atof()`, so a JSON number leaves
-      `valuestring` NULL and the write is a silent no-op — verified on a live
+      `valuestring` NULL and the write is a silent no-op -- verified on a live
       T5, where `5.75` changed nothing and `"5.75"` moved the watermark in ~30s.
     * **A device on HTTP gets it from the heartbeat queue.** Publishing over
       MQTT only was once a silent no-op for every feeder that never reaches the
@@ -145,7 +145,7 @@ async def push_timezone(device: Device, bridge: Any, hub: EventHub | None,
     the caller's job (`reg.save()` / `mark_dirty()`).
 
     Returns:
-        `"mqtt"` or `"heartbeat-queue"` — what actually happened.
+        `"mqtt"` or `"heartbeat-queue"` -- what actually happened.
     """
     value = device.timezone_offset if offset is None else offset
     text = f"{value:g}"
@@ -203,7 +203,7 @@ async def timezone_sync_loop(registry: DeviceRegistry, bridge: Any,
     """`sync_timezones` every `interval` seconds, forever.
 
     Sleeps FIRST: at startup no device has reconnected yet, so every push would
-    land in a heartbeat queue rather than on a live MQTT session — harmless, but
+    land in a heartbeat queue rather than on a live MQTT session -- harmless, but
     the next pass a few minutes later does it properly. Started by
     `main/lifecycle.py` through `_spawn`, which is what cancels it at shutdown.
     """

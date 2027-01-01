@@ -57,7 +57,7 @@ def _remember_where_it_thinks_it_is(request: web.Request, device: Any,
             device.config["reported_timezone"] = tz
             registry.mark_dirty()
         # A signup is the device saying what it holds NOW, which is newer than
-        # whatever we last pushed to it — and it may well differ, since nobody
+        # whatever we last pushed to it -- and it may well differ, since nobody
         # has shown that a runtime `property.set{timezone}` survives a reboot.
         # Forgetting the push makes `ha/timezone_sync.py` compare the zone
         # against this statement instead, and push again if it is wrong.

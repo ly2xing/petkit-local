@@ -1,8 +1,8 @@
 """The DST push: a device whose offset comes from its zone name is told when
 that zone's offset changes (`ha/timezone_sync.py`).
 
-The device has no DST of its own — it holds one number and burns it into its
-video watermarks — so before this, a T5 in Europe/Rome kept +2 through the
+The device has no DST of its own -- it holds one number and burns it into its
+video watermarks -- so before this, a T5 in Europe/Rome kept +2 through the
 whole winter unless somebody POSTed an override. Every instant here is a fixed
 epoch either side of a real transition, so nothing depends on today's date.
 """
@@ -66,7 +66,7 @@ async def test_the_end_of_DST_pushes_exactly_once_and_as_a_string():
     assert await sync_timezones(reg, bridge, hub, BEFORE_DST_END) == 0
     assert bridge.sent == []
 
-    # 03:00 becomes 02:00: one push, the new offset, as a JSON STRING —
+    # 03:00 becomes 02:00: one push, the new offset, as a JSON STRING --
     # a number is a silent no-op in `parse_recv_property_set_normal`.
     assert await sync_timezones(reg, bridge, hub, AFTER_DST_END) == 1
     (_, suffix, envelope), = bridge.sent
@@ -76,7 +76,7 @@ async def test_the_end_of_DST_pushes_exactly_once_and_as_a_string():
     assert isinstance(envelope["params"]["timezone"], str)
     assert d.config[TIMEZONE_PUSHED_KEY] == 1.0
 
-    # Every later pass in the same half of the year is silent — including one
+    # Every later pass in the same half of the year is silent -- including one
     # after the device has echoed the new value back in a property/post.
     await sync_timezones(reg, bridge, hub, AFTER_DST_END + 300)
     d.state["timezone"] = 1.0
@@ -112,7 +112,7 @@ async def test_a_manual_override_is_never_touched():
 async def test_a_lossy_readback_does_not_cause_repeated_pushes():
     """The device reads its offset back as `%.1f`, so `5.75` returns as `5.8`.
     Comparing the zone against that alone would push Kathmandu forever."""
-    # A box given only a locale reports 0 — the D4SH case — so it IS pushed once.
+    # A box given only a locale reports 0 -- the D4SH case -- so it IS pushed once.
     reg, d = _registry(locale="Asia/Kathmandu", reported=0.0)
     bridge = FakeBridge()
     await sync_timezones(reg, bridge, EventHub(), AFTER_DST_END)
@@ -184,7 +184,7 @@ async def test_a_new_signup_makes_the_device_be_told_again():
     """Nobody has shown that a runtime `property.set{timezone}` survives a
     reboot, and a rebooted device signs up again stating what it holds. That
     statement is newer than our last push, so it is what the zone is compared
-    with — and a device that came back on the provisioned +2 is corrected."""
+    with -- and a device that came back on the provisioned +2 is corrected."""
     reg, d = _registry(reported=2.0, device_type="d4")
     d.serial_number = "20241223G11497"
     bridge = FakeBridge()
