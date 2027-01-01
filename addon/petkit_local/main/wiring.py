@@ -127,13 +127,13 @@ class _LocalRepublisher:
 
 async def _on_state_report(ha_publisher: HAPublisher, ble_registry: BLERegistry | None,
                            device: Device, body: dict) -> None:
-    """Mirror a freshly parsed state report into HA — parent AND any linked K3.
+    """Mirror a freshly parsed state report into HA -- parent AND any linked K3.
 
     On an unpatched ESP32 (T4, D4, D3) the device only ever HTTP-heartbeats,
     so its property/post never reaches the MQTT bridge and the K3 piggyback
     lift on that path is a no-op. `dev_state_report` carries the identical
     top-level `battery`/`liquid`/`k3Id` keys, so extracting them here is the
-    HTTP-side twin of `mqtt/bridge.py`'s property/post branch — mirrors the
+    HTTP-side twin of `mqtt/bridge.py`'s property/post branch -- mirrors the
     "ONE helper called from BOTH transports" rule the feeder parser already
     follows.
 

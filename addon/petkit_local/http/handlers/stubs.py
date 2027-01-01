@@ -236,7 +236,7 @@ async def handle_event_report(request: web.Request) -> web.Response:
         await ha_publisher.publish_state(device)
         await ha_publisher.publish_availability(device)
         # Every event report from a T4 carries `battery`/`liquid`/`k3Id` in
-        # its embedded state — the ESP32's HTTP twin of the MQTT property/post
+        # its embedded state -- the ESP32's HTTP twin of the MQTT property/post
         # piggyback. See `mqtt.ble_relay.update_linked_k3`.
         if isinstance(state, dict):
             k3 = update_linked_k3(device, state, request.app.get("ble_registry"))

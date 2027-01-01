@@ -71,7 +71,7 @@ def update_linked_k3(device: "Device", params: dict,
 
     Transport-agnostic: the K3 spray is BLE-only and never posts anything of
     its own, so its `battery` and `liquid` ride along on the parent litter
-    box's continuous state — MQTT `property/post`, HTTP `dev_state_report`,
+    box's continuous state -- MQTT `property/post`, HTTP `dev_state_report`,
     and the embedded `state` block of every `dev_event_report`. All three
     carry the same top-level keys, so ONE extractor covers every transport,
     for the reason `_extract_feeder_next_gen` records: a mapping added to
@@ -438,7 +438,7 @@ class BLERelay:
     def _update_linked_k3(self, device: Device, params: dict) -> BLEDevice | None:
         """Merge K3 consumable fields piggybacked on the parent's property post.
 
-        Thin wrapper around :func:`update_linked_k3` — every transport now
+        Thin wrapper around :func:`update_linked_k3` -- every transport now
         reaches the same helper, this is only kept for the MQTT call site's
         readability. See the free function for the full contract.
         """

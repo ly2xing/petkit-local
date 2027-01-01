@@ -1,12 +1,12 @@
 """HTTP-side K3 piggyback: a T4 (unpatchable ESP32) never talks MQTT, so its
-`property/post` — and with it the K3's `battery`/`liquid` that ride along —
+`property/post` -- and with it the K3's `battery`/`liquid` that ride along --
 never reaches the bridge. `dev_state_report` and `dev_event_report` carry the
 same top-level keys, so the same helper must fire on both HTTP paths for a
 linked K3 to publish anything to Home Assistant.
 
 Live evidence (T4 firmware 1.652, 2026-08-16): every one of 24 state reports
 and 26 event reports carried `k3Id`, `liquid`, `battery` at the top of the
-`state` object — same shape the MQTT bridge already extracts, different
+`state` object -- same shape the MQTT bridge already extracts, different
 transport.
 """
 from __future__ import annotations
@@ -139,7 +139,7 @@ async def test_event_report_state_block_updates_linked_k3():
     reg, ble, pub = _setup()
     client = await _client(reg, ble, pub)
     try:
-        # A cleaning event (eventType 5) — every real T4 event report carries
+        # A cleaning event (eventType 5) -- every real T4 event report carries
         # this exact state envelope; the wire form is x-www-form-urlencoded.
         form = {
             "eventType": "5",
