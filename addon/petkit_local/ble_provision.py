@@ -12,7 +12,7 @@ with an Intel AX211). From there one command does what the tab does:
     pip install bleak
     WIFI_PASS='...' python3 ble_provision.py --ssid MyWifi --server http://192.168.1.10/6/
 
-It needs nothing else from this package — stdlib plus `bleak` — so the file can be
+It needs nothing else from this package -- stdlib plus `bleak` -- so the file can be
 copied to the Bluetooth host on its own. `bleak` is imported inside `run()` only:
 the add-on image has no Bluetooth stack and CI imports every module, so a top-level
 import would break both.
@@ -24,7 +24,7 @@ same transcription and is pinned byte-for-byte by the tests, but nobody has run 
 against a D4 or T4 from here yet.
 
 Kept in step with the JS by `tests/test_ble_provision.py`, whose vectors were
-generated FROM provision.js. If the page's framing changes, regenerate them — a
+generated FROM provision.js. If the page's framing changes, regenerate them -- a
 test failing there means this file has drifted, not that the vectors are stale.
 """
 from __future__ import annotations
@@ -58,7 +58,7 @@ BLUFI_DATA_ERROR_INFO = 0x12
 #: PetKit's ESP32 firmware receives custom data in 12-byte JSON chunks.
 BLUFI_FRAG_LEN = 12
 
-#: Key 112 join report, PetKit app 13.8.1 `BleDeviceBindProgressPresenter` —
+#: Key 112 join report, PetKit app 13.8.1 `BleDeviceBindProgressPresenter` --
 #: the same table as `PK_JOIN_STATES` in provision.js.
 PK_JOIN_STATES = {
     0: "starting",
@@ -86,7 +86,7 @@ BLE_ACCESSORY_PREFIXES = (
 def _json(obj) -> bytes:
     """Serialised exactly as `JSON.stringify` does it: no spaces, UTF-8.
 
-    The bytes matter, not only the meaning — the CRC is over them, and the
+    The bytes matter, not only the meaning -- the CRC is over them, and the
     BLUFI fragment boundaries fall where they fall.
     """
     return json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode()
@@ -116,7 +116,7 @@ def pk_frame(seq: int, obj) -> bytes:
 
 
 def pk_parse(data: bytes):
-    """An inbound PetKit document — the envelope or bare JSON — or None. Never raises."""
+    """An inbound PetKit document -- the envelope or bare JSON -- or None. Never raises."""
     u = bytes(data)
     if len(u) >= 11 and u[:4] == PK_MAGIC:
         length = u[6] | (u[7] << 8)
@@ -135,8 +135,8 @@ def pk_parse(data: bytes):
 def blufi_frames(seq: int, data: bytes) -> tuple[list[bytes], int]:
     """BLUFI custom-data frames for `data`, and the next sequence number.
 
-    `total_len` in a fragment is what REMAINS including that fragment — what the
-    device reassembles against — not the length of the whole message.
+    `total_len` in a fragment is what REMAINS including that fragment -- what the
+    device reassembles against -- not the length of the whole message.
     """
     head0 = BLUFI_TYPE_DATA | (BLUFI_DATA_CUSTOM << 2)
     if len(data) <= BLUFI_FRAG_LEN:
@@ -203,7 +203,7 @@ def _log(msg: str) -> None:
 
 async def _provision_petkit(client, payload: dict) -> bool:
     """The Ingenic exchange. Delays are the page's, transcribed from captures of
-    the official app across two sessions — do not round them."""
+    the official app across two sessions -- do not round them."""
     replies: dict = {}
 
     def on_notify(_char, data: bytearray) -> None:
@@ -264,7 +264,7 @@ async def _provision_petkit(client, payload: dict) -> bool:
             _log(f"the device gave up: {join_state_text(report)}")
             return False
     # As on the page: it took the credentials and said so, so this is not a
-    # failure — but it is not a confirmed join either, and the log says which.
+    # failure -- but it is not a confirmed join either, and the log says which.
     _log(f"no join reported within 25 polls (last: {join_state_text(replies.get(112))}); "
          "it may still get there, watch the panel's device list")
     return True
@@ -366,7 +366,7 @@ def _local_offset_hours() -> float:
 
 def _local_zone_name() -> str:
     """The IANA name if the host exposes one (`TZ`, or /etc/timezone, or the
-    /etc/localtime symlink), else "" — never a guess from the offset, which
+    /etc/localtime symlink), else "" -- never a guess from the offset, which
     names no single zone."""
     if os.environ.get("TZ", "").count("/"):
         return os.environ["TZ"].lstrip(":")
@@ -393,7 +393,7 @@ async def run(args: argparse.Namespace, pwd: str) -> int:
         _log("this needs bleak: pip install bleak (Linux: BlueZ must be running)")
         return 5
 
-    _log(f"scanning up to {args.wait}s for a device named {args.name}* — put it in pairing mode")
+    _log(f"scanning up to {args.wait}s for a device named {args.name}* -- put it in pairing mode")
     found = None
     end = time.monotonic() + args.wait
     while time.monotonic() < end and found is None:
@@ -430,7 +430,7 @@ async def run(args: argparse.Namespace, pwd: str) -> int:
             _log("this device answered to neither 0xAAA0 nor 0xFFFF; services: "
                  + ", ".join(sorted(services)))
             return 4
-    _log("provisioned — the device will join Wi-Fi and call the server" if ok else "FAILED")
+    _log("provisioned -- the device will join Wi-Fi and call the server" if ok else "FAILED")
     return 0 if ok else 1
 
 
@@ -440,7 +440,7 @@ def main(argv: list[str] | None = None) -> int:
                     "The Wi-Fi password is read from $WIFI_PASS so it stays out of shell history.")
     ap.add_argument("--ssid", required=True, help="Wi-Fi network the device should join")
     ap.add_argument("--server", required=True,
-                    help="apiServers URL, e.g. http://192.168.1.10/6/ — ESP32 models need port 80")
+                    help="apiServers URL, e.g. http://192.168.1.10/6/ -- ESP32 models need port 80")
     ap.add_argument("--name", default="Petkit", help="BLE name prefix to look for (default: Petkit)")
     ap.add_argument("--address", help="exact BLE address, instead of the name prefix")
     ap.add_argument("--tz", type=float, help="UTC offset in hours (default: this host's, now)")

@@ -2,8 +2,8 @@
 
 Every vector below was produced by running web/static/js/provision.js itself
 (pkCrc16, pkFrame, blufiSend) under Node, not written by hand. A failure here
-means the Python has drifted from the page: fix the Python, or — if the page
-changed on purpose — regenerate the vectors from the page.
+means the Python has drifted from the page: fix the Python, or -- if the page
+changed on purpose -- regenerate the vectors from the page.
 """
 import json
 
