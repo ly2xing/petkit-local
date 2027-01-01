@@ -67,7 +67,7 @@ EXPECTED_ENTITY_COUNTS = {
     # do-not-disturb, vomit detection, WiFi status light), +1 for Drain, +3 for
     # the three do-not-disturb windows. The seven are cleared from HA, not just
     # left unannounced (`CategorySpec.model_retired`).
-    "t3": 46, "t4": 46, "t5": 82, "t6": 89, "t7": 82,
+    "t3": 46, "t4": 47, "t5": 82, "t6": 89, "t7": 82,
     "feeder": 25, "feedermini": 25, "d3": 25, "d4": 25, "d4s": 25,
     # 2026-08-12: replaced `enable_feed_video` button with individual switches
     # (feed_picture, eat_video, voice_prompt, voice_disturb_mode, disturb_mode)
