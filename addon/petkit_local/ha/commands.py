@@ -48,8 +48,8 @@ PROPERTY_SET_SUFFIX = "property/set"
 # Sentinel suffix marking a command that is NOT a thing/service publish but a
 # shell line for the device's own `run_cmd` path (patchers/common.send_run_cmd,
 # delivered on user/get). The envelope is `{"command": "<shell>"}`, not an
-# Aliyun frame. Both command consumers — the panel (web/api/_common._deliver)
-# and the HA router (ha/command_router) — special-case it. This is how the T6
+# Aliyun frame. Both command consumers -- the panel (web/api/_common._deliver)
+# and the HA router (ha/command_router) -- special-case it. This is how the T6
 # pan buttons reach `/system/motorctl`, the on-device motor tool, because the
 # camera's real-time PTZ runs over Agora RTM and has no HTTP/MQTT command to
 # reproduce (see the T6 pan button group in ha/entities/buttons.py).
@@ -209,7 +209,7 @@ SHARED_ACTIONS = {
 # --- T6 camera pan (PTZ) --------------------------------------------------
 # The Purobot Ultra's camera sits on a single horizontal stepper. Its real-time
 # PTZ runs over Agora RTM (an end-to-end App<->device path), so there is no
-# cloud HTTP/MQTT command to reproduce — a proxy/capture never sees one. What
+# cloud HTTP/MQTT command to reproduce -- a proxy/capture never sees one. What
 # IS reachable is the device's own `/system/motorctl`, a small tool that drives
 # `/dev/motor` directly (the kernel clamps travel to 0..2500 and there is only
 # the one motor). Each button is one shell line, delivered like any other

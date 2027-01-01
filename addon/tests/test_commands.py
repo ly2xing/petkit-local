@@ -503,7 +503,7 @@ def _t6():
 
 def test_pan_buttons_are_run_cmd_not_thing_service():
     """The pan buttons drive the on-device motor tool, so they resolve to a
-    `@run_cmd` shell line — never a thing/service publish (there is no cloud
+    `@run_cmd` shell line -- never a thing/service publish (there is no cloud
     PTZ command to send; the real-time path is Agora RTM)."""
     from petkit_local.ha.commands import RUN_CMD_SUFFIX
     d, idx = _t6()
@@ -517,7 +517,7 @@ def test_pan_buttons_are_run_cmd_not_thing_service():
 
 def test_pan_buttons_exist_only_on_the_t6():
     """Only the T6 has the motor, so no other litter box or feeder may offer
-    the pan buttons — they are attached by model, not by camera capability."""
+    the pan buttons -- they are attached by model, not by camera capability."""
     pan = {"pan_left", "pan_right", "pan_home"}
     for dt in ("t5", "t4", "t7", "d4h", "w7h"):
         d = Device(device_type=dt, petkit_id=1, serial_number="SN")

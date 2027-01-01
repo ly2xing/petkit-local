@@ -530,7 +530,7 @@ async def test_command_sender_uses_bridge_when_connected():
 
 async def test_pan_button_is_delivered_as_a_run_cmd_not_a_service_publish():
     """A T6 pan press must go out on the device's run_cmd path (user/get),
-    never as a thing/service publish — there is no cloud PTZ command, the head
+    never as a thing/service publish -- there is no cloud PTZ command, the head
     is driven by /system/motorctl on the box itself."""
     reg = DeviceRegistry()
     reg.get_or_create(petkit_id=1, device_type="t6", serial_number="SN")

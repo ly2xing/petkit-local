@@ -62,7 +62,7 @@ LITTER_T6_BUTTONS = [
 # The T6's camera pans on a single horizontal stepper. These press-and-go
 # buttons drive `/system/motorctl` on the device (see
 # `ha/commands.py::PTZ_ACTIONS`); there is no absolute-position control, because
-# the head has no position report to bind one to — the motor's real-time PTZ
+# the head has no position report to bind one to -- the motor's real-time PTZ
 # lives on Agora RTM, out of this add-on's sight. Only the `t6` model gets them
 # (it is the only one with the motor), via `categories.py` model_entities.
 LITTER_T6_PTZ_BUTTONS = [
