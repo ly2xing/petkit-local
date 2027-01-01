@@ -29,12 +29,12 @@ DEVICE_TYPES_FEEDER = {"feeder", "feedermini", "d3", "d4", "d4s", "d4h", "d4sh"}
 
 # Litter models that SEND `litter.usedTimes` and never fill it. The field is in
 # every report the firmware emits and its value is a hard-coded zero, so passing
-# it through publishes a Times Used that reads 0 while the cat is using the box —
+# it through publishes a Times Used that reads 0 while the cat is using the box --
 # a wrong number, which is worse than an empty one.
 #
 # Evidence (T4, 2026-08-29): 209 stored state snapshots spanning 2026-08-16 to
-# 2026-08-29 — every state block attached to every event this device reported,
-# including the ones captured mid-visit and at `pet_out` — carry
+# 2026-08-29 -- every state block attached to every event this device reported,
+# including the ones captured mid-visit and at `pet_out` -- carry
 # `litter.usedTimes: 0`, with no other value anywhere in the set. The same store
 # holds 41 completed toilet visits over that window, so the box was in daily use
 # throughout. The camera models are NOT in here: a real T5 report carries

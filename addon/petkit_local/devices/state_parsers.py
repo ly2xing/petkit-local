@@ -198,7 +198,7 @@ def reports_used_times(device_type: str | None) -> bool:
     """Whether this model's `litter.usedTimes` is a real counter worth reading.
 
     False for the models in `DEVICE_TYPES_LITTER_USED_TIMES_UNREPORTED`, which
-    send the field permanently pinned at zero — see that set for the evidence.
+    send the field permanently pinned at zero -- see that set for the evidence.
     Both transports and both extract paths ask this, so the suppression cannot
     hold on one of them and leak on the other.
     """

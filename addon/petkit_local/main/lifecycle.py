@@ -84,8 +84,8 @@ async def _seed_visit_counts(registry: Any, event_store: Any) -> None:
     count is the only count, and seeding a model that keeps its own would
     overwrite the device's number with ours before its first report lands.
 
-    A store that cannot answer is not fatal — the counter simply starts the day
-    from the next visit, which is where it was before this existed — so the
+    A store that cannot answer is not fatal -- the counter simply starts the day
+    from the next visit, which is where it was before this existed -- so the
     failure is logged and startup continues.
     """
     for device in registry.all():

@@ -1564,7 +1564,7 @@ def visit_summary_event_types(device_type: str | None) -> list[str]:
     Both namespaces, because a litter box reaches us over either transport: the
     HTTP code `10` and the MQTT topic `pet_out` are the same event. Derived from
     the tables rather than restated, so a code that gains or loses the
-    visit-summary role cannot leave a hard-coded list behind — which is exactly
+    visit-summary role cannot leave a hard-coded list behind -- which is exactly
     how the SQL that counts visits and the runtime branch that accumulates them
     would drift into counting different things.
     """

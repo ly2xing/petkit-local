@@ -933,8 +933,8 @@ class EventStore:
         that `events/normalize.py::_accumulate_visit_count` then keeps.
 
         Counts the VISIT-SUMMARY event types, not `event_kind == toilet_visit`:
-        one visit stores several rows under that kind — the `pet_in` start and
-        the mid-visit `9` weight checks share it with the `10` summary — so
+        one visit stores several rows under that kind -- the `pet_in` start and
+        the mid-visit `9` weight checks share it with the `10` summary -- so
         counting the kind reports two or three uses for every one.
 
         Local midnight, for the reason spelled out in `pet_visit_stats`.

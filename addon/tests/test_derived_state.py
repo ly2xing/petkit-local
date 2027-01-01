@@ -113,7 +113,7 @@ def test_a_finished_visit_counts_towards_times_used_on_either_transport(event_ty
 
 @pytest.mark.parametrize("event_type", ["pet_in", "9"])
 def test_a_visit_step_does_not_count_as_a_use(event_type):
-    """One visit stores several rows — the entry and the mid-visit weight
+    """One visit stores several rows -- the entry and the mid-visit weight
     checks share the toilet kind with the summary. Counting those would report
     three uses for every one."""
     d = _device("t4")
@@ -123,7 +123,7 @@ def test_a_visit_step_does_not_count_as_a_use(event_type):
 
 def test_the_count_starts_over_on_the_next_local_day():
     """The rollover is carried by the day key stored beside the count, not by a
-    scheduled reset — nothing has to be running at midnight for it to happen."""
+    scheduled reset -- nothing has to be running at midnight for it to happen."""
     d = _device("t4")
     yesterday = time.time() - 24 * 3600
     apply_derived_state(d, "10", {"time_in": yesterday})

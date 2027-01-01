@@ -390,7 +390,7 @@ async def test_a_box_with_its_own_counter_is_not_seeded():
 
 
 async def test_a_store_that_cannot_answer_does_not_stop_startup():
-    """The counter simply starts from the next visit — which is where it was
+    """The counter simply starts from the next visit -- which is where it was
     before seeding existed. Failing startup over it would be worse."""
     box = Device(petkit_id=102, device_type="t4", serial_number="SN")
     await _seed_visit_counts(_FakeRegistry([box]), _FakeStore(raises=True))

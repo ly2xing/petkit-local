@@ -497,7 +497,7 @@ def apply_derived_state(device: Device, event_type: str, content: dict) -> None:
 def visit_day_key(ts: float | None = None) -> str:
     """The `YYYY-MM-DD` local day a visit belongs to, for the daily counter.
 
-    A litter box's visit summary carries no `day` field — unlike a feeder's
+    A litter box's visit summary carries no `day` field -- unlike a feeder's
     `feed_over`, which is why the feeder counter can follow the device's own
     reading of the date and this one cannot. `time_in` is the device clock, and
     the device is handed our locale at provisioning (`utils/timeutil.py`), so
@@ -526,7 +526,7 @@ def _accumulate_visit_count(device: Device, content: dict) -> None:
     `state` there, so a T5's own number is never overwritten by ours.
 
     `usedTimesDay` rides alongside the count so the rollover is explicit rather
-    than a scheduled reset — the first visit of a new local day sees a stale day
+    than a scheduled reset -- the first visit of a new local day sees a stale day
     key and starts from one. `main/lifecycle.py` seeds both at startup from the
     event store, because `Device.to_dict` excludes `state` and a restart would
     otherwise drop the day's count back to zero until the next visit.
@@ -538,6 +538,10 @@ def _accumulate_visit_count(device: Device, content: dict) -> None:
     if device.state.get("usedTimesDay") == day:
         count = int(to_float(device.state.get("usedTimes"), 0) or 0)
     device.state["usedTimesDay"] = day
+    # A retried event report increments this again: the SQL store dedupes by
+    # event_uid, this in-memory counter does not check. Self-healing -- the
+    # startup seed recomputes from the deduplicated store, and the day rollover
+    # starts the next count fresh.
     device.state["usedTimes"] = count + 1
 
 
